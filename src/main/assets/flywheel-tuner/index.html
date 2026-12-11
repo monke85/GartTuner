@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GARTtuner</title>
+<style>
+:root{
+ color-scheme:light;
+ --ink:#192b35;--muted:#62727a;--line:#d7e0df;--paper:#f4f6f2;--green:#22614d;--lime:#d5ed9c;--orange:#dd7853;
+ --surface:#fff;--raised:#edf2ef;--hover:#e6ece8;--field:#fbfcfa;--field-line:#bdccc8;--field-disabled:#f0f3ef;
+ --session:#192b35;--session-text:#fff;--session-muted:#bed0d1;--on-lime:#192b35;--session-line:#6c8586;
+ --danger:#a2392e;--danger-line:#d8c7be;--stop-bg:#ffc4aa;--stop-ink:#52291b;
+ --done-bg:#e5f1dd;--done-line:#b9d0b1;--neutral:#87928f;--online:#398a65;--error:#c14e40;
+ --axis:#62727a;--grid:#e6ece8;--target:#879aa9;--goal:#bc5239;--dial-mark:#91a49e;
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --ink:#e6efec;--muted:#a5b7b3;--line:#364943;--paper:#131c1a;--green:#8bd5af;--lime:#d5ed9c;--orange:#f5a789;
+ --surface:#1c2824;--raised:#273732;--hover:#283a33;--field:#17221e;--field-line:#536a62;--field-disabled:#23302b;
+ --session:#25362f;--session-text:#eff8f3;--session-muted:#c0d2ca;--session-line:#708980;
+ --danger:#ffac99;--danger-line:#815d53;--stop-bg:#ffc4aa;--stop-ink:#52291b;
+ --done-bg:#294a38;--done-line:#4c7e61;--neutral:#95a39d;--online:#78d4a5;--error:#ff9d91;
+ --axis:#b6c8c2;--grid:#384b43;--target:#afc0d5;--goal:#f7a98f;--dial-mark:#8da69d;
+}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.site-link{padding:6px 10px;border-radius:8px;text-decoration:none}
+.site-link:hover{background:var(--hover)}
+.theme-toggle{min-height:36px;padding:6px 10px;background:var(--raised);border:1px solid var(--line);color:var(--ink);font-size:12px;white-space:nowrap}
+.theme-toggle:hover{background:var(--hover)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1240px;margin:auto;padding:16px 24px 48px}header{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding-bottom:12px}.brand{font-weight:750;font-size:20px}.brand span{font-weight:450;color:var(--muted)}.badge{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.badge.online{color:var(--green);border-color:var(--done-line);background:var(--done-bg)}.badge.error{color:var(--danger);border-color:currentColor}.state{font-size:13px;font-weight:700;color:var(--green)}h1{font-size:22px;line-height:1.25;margin:0}h2{font-size:17px;margin:0 0 10px}p{color:var(--muted);margin:8px 0}.intro{padding:18px 0 16px;max-width:80ch}.intro p{margin:4px 0 0}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}.step{border-top:3px solid var(--line);padding-top:6px;font-size:13px;color:var(--muted)}.step.active{border-color:var(--green);color:var(--green);font-weight:750}.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}.settings{margin-bottom:16px}.settings>label:first-child{margin-top:0}label{display:block;font-size:13px;font-weight:650;margin:15px 0 5px}input{width:100%;border:1px solid var(--field-line);border-radius:8px;padding:10px 12px;color:var(--ink);background:var(--field);font:inherit}input:disabled{color:var(--muted);background:var(--field-disabled)}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:13px}.session{background:var(--session);color:var(--session-text);border:0}.session p{color:var(--session-muted)}.session .state{color:var(--lime)}.count{font-size:38px;line-height:1.15;font-weight:650;margin:6px 0 12px}.count small{font-size:18px;font-weight:400;color:var(--session-muted)}.balls{display:flex;gap:10px;margin:17px 0}.ball{width:36px;height:36px;border:1px solid var(--session-line);border-radius:50%;display:grid;place-items:center;font-size:12px}.ball.done{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}.ball.current{border:2px solid var(--lime);color:var(--lime)}button{border:0;border-radius:9px;padding:12px 16px;font:650 14px system-ui;cursor:pointer;min-height:44px}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.primary{background:var(--lime);color:var(--on-lime);width:100%;margin-top:18px}.secondary{background:var(--raised);color:var(--ink);width:100%;margin-top:10px}.stop{background:var(--stop-bg);color:var(--stop-ink)}.abort{background:transparent;color:var(--danger);border:1px solid var(--danger-line);padding:8px 12px;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 24px}.metric{border-right:1px solid var(--line)}.metric:last-child{border:0}.metric small{font-size:13px;color:var(--muted);display:block}.metric strong{display:block;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}.plot-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px;background:var(--green)}.legend .two{background:var(--orange)}.legend .target{background:var(--target)}canvas{display:block;width:100%;height:260px}.footer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}.timer{font:600 14px ui-monospace,monospace;color:var(--green)}#status{min-height:66px;font-size:14px}#notice{color:var(--danger);font-size:13px;min-height:20px;margin-top:10px}.results{margin-top:20px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:10px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.gains{font:12px/1.8 ui-monospace,monospace;word-break:break-word;background:var(--raised);padding:12px;border-radius:8px;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--raised);padding:14px;border-radius:8px}a{color:var(--green);font-size:13px;font-weight:600}.footnote{font-size:12px;margin-top:22px;max-width:760px}[hidden]{display:none!important}@media(max-width:760px){main{padding:12px 16px 32px}header{flex-wrap:wrap}.header-actions{justify-content:flex-start}.layout{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.steps{gap:5px}.step{font-size:12px;overflow-wrap:anywhere}.metrics strong{font-size:22px}.results{overflow-x:auto}canvas{height:220px}}
+.tuner-tabs{display:flex;justify-content:center;border-bottom:1px solid var(--line)}
+.tuner-tabs button{flex:1 1 0;max-width:220px;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:13px 16px}
+.tuner-tabs button:hover{background:var(--hover)}
+select{width:100%;border:1px solid var(--field-line);border-radius:8px;padding:10px 12px;color:var(--ink);background:var(--field);font:inherit}select:disabled{color:var(--muted);background:var(--field-disabled)}
+tr.chosen td{font-weight:700;color:var(--green)}
+.tuner-tabs button[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main>
+<header><div class="brand">GARTtuner</div><div class="header-actions"><div class="badge" id="connection"><i class="dot"></i><span id="connectionText">Connecting to robot</span></div><button class="theme-toggle" id="matchLoad" type="button" hidden aria-pressed="false" title="Tune with a match-like loop: every loop the idle flywheel gets 0 / 0.001 power (a real write each loop, like a spinning flywheel). Off = normal tuning.">Match load: OFF</button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button></div></header>
+<div class="tuner-tabs" role="tablist" aria-label="Tuners">
+ <button type="button" id="flywheel-tab" role="tab" aria-selected="true" aria-controls="flywheel-panel">Flywheel</button>
+</div>
+<div id="flywheel-panel" role="tabpanel" aria-labelledby="flywheel-tab">
+<section class="intro"><h1>Flywheel PIDF</h1><p>Record real bursts of 1 to 4 balls, search for better gains in simulation, then check the best ones on the robot.</p></section>
+<nav class="steps" aria-label="Tuning progress"><div class="step" data-step="0">1 Calibrate</div><div class="step" data-step="1">2 Record</div><div class="step" data-step="2">3 Tune</div><div class="step" data-step="3">4 Validate</div><div class="step" data-step="4">5 Results</div></nav>
+<div class="layout"><aside>
+<section class="card settings" id="feedSettings" hidden>
+  <label for="feedScale">Global shot-feed multiplier · intake / transfer</label>
+  <input id="feedScale" type="number" min="0" max="1" step="any" value="0.75" required>
+  <button id="applyFeedScale" class="secondary" type="button" disabled>Apply feed multiplier</button>
+  <p class="hint">Scales belt power during shot feeding in all OpModes. Active multiplier: <span id="activeFeedScale">—</span></p>
+</section>
+<section class="card settings"><h2>Session settings</h2><label for="target">Target velocity · ticks/s</label><input id="target" type="number" value="1500" min="110" max="10000" step="10"><div class="field-row"><div><label for="cap">Maximum power</label><input id="cap" type="number" value="0.85" min="0.25" max="1" step="0.05"></div><div><label for="speedCap">Velocity limit</label><input id="speedCap" type="number" value="3500" min="200" max="15000" step="100"></div></div><label for="motorMode">Flywheel motors</label><button id="motorMode" class="secondary" type="button" aria-pressed="false" disabled>Two motors</button><div id="singleMotorSettings" hidden><label for="driveMotor">Powered motor</label><select id="driveMotor" class="select" disabled><option value="1">Motor 1</option><option value="2">Motor 2</option></select></div><label for="encoderSource">Speed from encoder</label><select id="encoderSource" class="select"><option value="1">Motor 1</option><option value="2">Motor 2</option><option value="3">Average of both (stops on a mismatch)</option></select><p class="hint">Choose motor power and speed feedback independently. Settings lock after calibration begins. 8 baseline bursts (1–4 balls, twice), then 3 candidates are checked on the robot and the best 2 run again. Every step is saved on the Control Hub.</p><div id="localResult" hidden><h2 style="margin-top:14px">Last result in this browser</h2><p class="hint" id="localResultInfo"></p><pre id="localJava"></pre><button class="secondary" id="localDownload" type="button">Download this result (JSON)</button></div></section>
+<section class="card session"><div class="state" id="phaseLabel">Get ready</div><div class="count" id="burstTitle">No balls <small>yet</small></div><div class="balls" aria-label="Burst progress"><span class="ball">1</span><span class="ball">2</span><span class="ball">3</span><span class="ball">4</span></div><p id="status" role="status" aria-live="polite">Select GARTtuner (Wi-Fi) on the Driver Station and press Start.</p><button class="primary" id="primary" disabled>Waiting for robot</button><button class="secondary" id="retry" hidden>Discard &amp; retry</button><div id="savedBox" hidden><p class="hint" id="savedInfo"></p><button class="secondary" id="resume" type="button">Resume saved session</button><button class="secondary" id="discardSaved" type="button">Delete saved session</button></div><p class="hint" id="saveStatus"></p></section>
+</aside><div>
+<section class="card"><div class="plot-head"><h2>Flywheel speed</h2><span class="timer" id="timer">0.0 s</span></div><div class="metrics"><div class="metric"><small>Flywheel 1</small><strong id="v1">—</strong><span>ticks / second</span></div><div class="metric"><small>Flywheel 2</small><strong id="v2">—</strong><span>ticks / second</span></div><div class="metric"><small>Output</small><strong id="power">—</strong><span id="battery">battery — V</span></div></div><div class="legend"><span><i></i>Wheel 1</span><span><i class="two"></i>Wheel 2</span><span><i class="target"></i>Target</span></div><canvas id="chart" role="img" aria-label="Live velocity graph for both flywheels and target"></canvas><div class="footer-row"><span class="hint" id="sampleHint">Live view · full-rate recordings stay on the hub</span><button class="abort" id="abort" disabled>Abort session</button></div><div id="notice" role="alert"></div></section>
+<section class="card results" id="results" hidden><h2 id="resultTitle">Proposed gains</h2><div class="gains" id="gains"></div><p class="hint" id="searchStats"></p><table id="candTable" hidden><thead><tr><th>#</th><th>P</th><th>I</th><th>D</th><th>F</th><th>Bang-bang</th><th>Simulated</th><th>Bursts</th><th>Live vs current</th></tr></thead><tbody id="candRows"></tbody></table><table><thead><tr><th>Balls</th><th>Current gains (loss)</th><th>Candidate (loss)</th></tr></thead><tbody id="scores"></tbody></table><p class="hint">Lower loss is better. "Live vs current" is the candidate's measured loss over the current gains' loss for the same ball counts (below 100% = better). Apply requires the best candidate below 100% and no ball count more than 10% worse.</p><pre id="java" hidden></pre><div class="footer-row"><a href="/api/export" download="flywheel-tuning.json">Download recordings (JSON)</a><button class="secondary" id="copy" style="width:auto;margin:0" hidden>Copy Java settings</button></div></section>
+</div></div><p class="footnote">Hosted on your robot. Stay on the Flywheel tab during a live run so the motors stay connected. Start each burst from rest. <span id="feedingMode"></span> Press Stop after recovery. If the link drops, the wheel stops and only that burst is lost.</p>
+</div>
+</main>
+<script>
+'use strict';
+const themeButton = document.getElementById('theme-toggle');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const themeKey = 'biobuzz-tuner-theme';
+let themeOverride;
+try { themeOverride = localStorage.getItem(themeKey); } catch {}
+function updateTheme() {
+ const dark = themeOverride === 'dark' || (themeOverride !== 'light' && systemTheme.matches);
+ document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+ themeButton.setAttribute('aria-pressed', String(dark));
+ window.dispatchEvent(new Event('tuner-theme-change'));
+}
+themeButton.addEventListener('click', () => {
+ themeOverride = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+ try { localStorage.setItem(themeKey, themeOverride); } catch {}
+ updateTheme();
+});
+systemTheme.addEventListener('change', updateTheme);
+updateTheme();
+
+function chartColors() {
+ const theme = getComputedStyle(document.documentElement);
+ return name => theme.getPropertyValue(name).trim();
+}
+
+const tabs = [...document.querySelectorAll('.tuner-tabs [role="tab"]')];
+function selectTab(selected) {
+ for (const tab of tabs) {
+  const active = tab === selected;
+  tab.setAttribute('aria-selected', String(active));
+  tab.tabIndex = active ? 0 : -1;
+  document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+ }
+ history.replaceState(null, '', selected.id === 'flywheel-tab' ? location.pathname : '#' + selected.id.replace('-tab', ''));
+ document.getElementById('connection').className = 'badge';
+ document.getElementById('connectionText').textContent = 'Connecting to robot';
+}
+for (const [index, tab] of tabs.entries()) {
+ tab.addEventListener('click', () => selectTab(tab));
+ tab.addEventListener('keydown', event => {
+  const next = {ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1}[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  selectTab(tabs[next]);
+  tabs[next].focus();
+ });
+}
+
+// Each panel retains its local view and only the selected panel sends a heartbeat.
+(function () {
+'use strict';
+const panel=document.getElementById('flywheel-panel');
+const $=id=>document.getElementById(id), history=[];
+let state=null, connected=false, pending=false, commandName='', previousState='', lastPoll=0;
+const labels={calibrate:'Start calibration · no balls',start:'Start recording',stop:'Stop recording',accept:'Confirm burst & continue',apply:'Apply verified gains'};
+const localKey='gatuner.flywheel.result';
+function showLocal(){let saved=null;try{saved=JSON.parse(localStorage.getItem(localKey)||'null')}catch{}
+ $('localResult').hidden=!saved;if(!saved)return;
+ $('localResultInfo').textContent='Saved '+new Date(saved.savedAt).toLocaleString()+' · candidate '+saved.chosen+(saved.passed?' (verified)':' (not better than the current gains)');
+ $('localJava').textContent=saved.java||'(no Java: the check did not pass)';}
+function keepLocal(s){if(s.state!=='RESULT'||!s.candidates?.length)return;
+ const record={savedAt:Date.now(),chosen:s.chosen,passed:s.passed,java:s.java,target:s.target,driveMotor:s.driveMotor,encoderSource:s.encoderSource,candidates:s.candidates,scores:s.scores};
+ try{const old=JSON.parse(localStorage.getItem(localKey)||'null');if(old&&old.java===record.java&&old.chosen===record.chosen)return;localStorage.setItem(localKey,JSON.stringify(record))}catch{}
+ showLocal();}
+$('localDownload').onclick=()=>{let text='{}';try{text=localStorage.getItem(localKey)||'{}'}catch{}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='flywheel-result.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+showLocal();
+function render(s){
+ state=s; connected=true; lastPoll=performance.now();
+ $('connection').className='badge online';$('connectionText').textContent='Robot connected · 24751';
+ const actions=s.actions||[], initialized=s.state==='INIT';
+ $('feedSettings').hidden = !Number.isFinite(s.feedScale);
+ $('feedingMode').textContent = initialized ? '' : s.hasIntake && s.hasBlocker
+  ? 'The intake starts before the 4-second cue. The blocker opens at the cue.'
+  : s.hasIntake ? 'The intake starts at the 4-second cue.'
+  : s.hasBlocker ? 'The blocker opens at the 4-second cue. Supply balls with your feeding setup.'
+  : 'Supply balls with your feeding setup at the 4-second cue.';
+ const stage=s.state==='RESULT'?4:s.state==='SEARCH'?2:s.validating?3:['IDLE','CALIBRATE','INIT'].includes(s.state)?0:1;
+ panel.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('active',i===stage));
+ $('phaseLabel').textContent=s.validating?('Live check · round '+s.round+(s.activeCandidate>0?' · candidate '+s.activeCandidate:'')):stage===0?'Calibration':s.state==='SEARCH'?'Simulation search':'Baseline burst '+Math.min((s.baselineCount||0)+1,s.baselineTotal||8)+' of '+(s.baselineTotal||8);
+ const burstTitle=$('burstTitle');burstTitle.textContent=stage===0?'No balls':s.state==='SEARCH'?String(s.candidateCount):String(s.balls||1);
+ const unit=document.createElement('small');unit.textContent=stage===0?' yet':s.state==='SEARCH'?' candidates':' ball'+(s.balls===1?'':'s');burstTitle.appendChild(unit);
+ panel.querySelectorAll('.ball').forEach((e,i)=>{e.classList.toggle('done',stage!==0&&i<(s.balls||1)-1);e.classList.toggle('current',stage!==0&&i===s.balls-1)});
+ $('status').textContent=s.message+(s.encoderFault?' — '+s.encoderFault:'');
+ $('v1').textContent=Math.round(s.velocity1||0);$('v2').textContent=Math.round(s.velocity2||0);
+ renderFlywheelSetup(s);
+ $('saveStatus').textContent=s.saveStatus||'';
+ if(Number.isFinite(s.feedScale)){
+  $('activeFeedScale').textContent=s.feedScale+'×';
+  const field=$('feedScale');
+  if(field.valueAsNumber===s.feedScale)delete field.dataset.edited;
+  if(!field.dataset.edited&&document.activeElement!==field)field.value=s.feedScale;
+ }
+ $('applyFeedScale').disabled=pending||!s.token||s.otherActive||s.shotLabActive;
+ $('savedBox').hidden=!actions.includes('resume');
+ if(s.saved)$('savedInfo').textContent='Saved session from '+new Date(s.saved.savedAtMillis).toLocaleString()+': '+s.saved.stage+', '+s.saved.baseline+' baseline burst(s), '+s.saved.candidates+' candidate(s), target '+s.saved.target+'. '+(s.saved.driveMotor?'Motor '+s.saved.driveMotor+' only.':'Both motors.');
+ $('resume').disabled=$('discardSaved').disabled=pending;
+ keepLocal(s);
+ $('power').textContent=((s.power||0)*100).toFixed(0)+'%';$('battery').textContent='battery '+(s.voltage||0).toFixed(1)+' V';
+ $('timer').textContent=(s.elapsed||0).toFixed(1)+' s';
+ for(const id of ['target','cap','speedCap'])$(id).disabled=s.state!=='IDLE';
+ commandName=['calibrate','start','stop','accept','apply'].find(a=>actions.includes(a))||'';
+ $('primary').textContent=labels[commandName]||(initialized?'Press Driver Station Start':s.state==='SEARCH'?'Searching…':s.state==='RESULT'?(s.applied?'Gains applied':s.passed?'Gains verified':'Validation did not pass'):s.state==='FAILED'?'Restart OpMode to retry':'Waiting for wheels to stop');
+ $('primary').disabled=!commandName||pending||((s.otherActive||s.shotLabActive)&&commandName!=='stop');$('primary').classList.toggle('stop',commandName==='stop');
+ $('retry').hidden=!actions.includes('retry');$('retry').disabled=pending;
+ $('abort').disabled=!actions.includes('abort')||pending;
+ if(s.shotLabActive)$('notice').textContent='Shot Lab is running. Press Stop Shot Lab on its tab before tuning the flywheel.';
+ else if(s.otherActive)$('notice').textContent='The turret tuner is active. End its live run before moving the flywheel.';
+ else if($('notice').textContent.startsWith('The turret tuner is active.')||$('notice').textContent.startsWith('Shot Lab is running.'))$('notice').textContent='';
+ if(previousState!==s.state&&['RECORD','CALIBRATE'].includes(s.state))history.length=0;
+ previousState=s.state;
+ history.push({t:performance.now()/1000,v:s.velocity1||0,w:s.velocity2||0,target:s.target||1500});
+ while(history.length>300)history.shift();draw();
+ if(s.gains){
+  $('results').hidden=false;$('gains').textContent=['p','i','d','f'].map(k=>k.toUpperCase()+' = '+s.gains[k].toFixed({p:4,i:6,d:7,f:10}[k])).join('   /   ')+'   /   bang-bang '+(s.gains.bang>0?'±'+s.gains.bang.toFixed(0):'off');
+  $('searchStats').textContent=(s.evaluated||0)+' / '+s.candidateCount+' candidates evaluated · '+(s.pruned||0)+' pruned early'
+   +(Number.isFinite(s.delayMs)?' · measured delay '+s.delayLoops+' loop(s) ≈ '+s.delayMs.toFixed(0)+' ms (in the simulation)':'');
+  $('scores').replaceChildren();for(const row of s.scores||[]){const tr=document.createElement('tr');row.forEach((x,i)=>{const td=document.createElement('td');td.textContent=i===0?x+' ball'+(x===1?'':'s'):(Number.isFinite(x)?x.toFixed(5):'—');tr.appendChild(td)});$('scores').appendChild(tr)}
+  const cands=s.candidates||[];$('candTable').hidden=!cands.length;$('candRows').replaceChildren();
+  for(const c of cands){const tr=document.createElement('tr');if(c.chosen)tr.className='chosen';
+   const cellsText=[String(c.index)+(c.chosen?' ✓':''),c.gains.p.toFixed(4),c.gains.i.toFixed(6),c.gains.d.toFixed(7),c.gains.f.toFixed(10),(c.gains.bang>0?'±'+c.gains.bang.toFixed(0):'off'),
+    Number.isFinite(c.simulated)?c.simulated.toFixed(4):'—',String(c.bursts),Number.isFinite(c.ratio)?(c.ratio*100).toFixed(0)+'%':'—'];
+   for(const text of cellsText){const td=document.createElement('td');td.textContent=text;tr.appendChild(td)}$('candRows').appendChild(tr)}
+  $('resultTitle').textContent=s.state==='RESULT'?(s.passed?'Verified gains':'Validation needs another run'):'Proposed gains';
+  $('java').hidden=!s.java;$('copy').hidden=!s.java;$('java').textContent=s.java||'';
+ }
+}
+function offline(message){connected=false;$('connection').className='badge error';$('connectionText').textContent='Robot disconnected';$('notice').textContent=message;for(const id of ['primary','retry','abort','applyFeedScale','motorMode','driveMotor','encoderSource'])$(id).disabled=true;}
+// The robot may send NaN / Infinity (values not measured yet): read them as null.
+function readJson(text){return JSON.parse(text.replace(/(?<![\w".])-?(?:NaN|Infinity)(?![\w"])/g,'null'))}
+async function poll(){try{if(panel.hidden)return;const response=await fetch('/api/state',{cache:'no-store',signal:AbortSignal.timeout(1500)});if(!response.ok)throw Error('State unavailable');const s=readJson(await response.text());if(!panel.hidden)render(s)}catch(error){if(!panel.hidden)offline('Connect to robot Wi-Fi and start the tuner OpMode. If the connection is lost the wheel stops and only the unfinished burst is dropped; everything else is saved on the hub.')}finally{setTimeout(poll,100)}}
+async function command(name){
+ if(!connected||pending||!state)return;
+ if(state.otherActive&&!['stop','abort','retry'].includes(name))return;
+ if(name==='calibrate'&&!['target','cap','speedCap'].every(id=>$(id).reportValidity()))return;
+ pending=true;$('notice').textContent='';$('primary').disabled=$('retry').disabled=$('abort').disabled=true;
+ try{const q=new URLSearchParams({name,revision:state.revision,target:$('target').value,cap:$('cap').value,speedCap:$('speedCap').value,encoderSource:$('encoderSource').value});
+ if(name==='calibrate')q.set('driveMotor',singleMotor?$('driveMotor').value:'0');
+ if(name==='setFeedScale')q.set('feedScale',$('feedScale').value);
+ const response=await fetch('/api/command?'+q,{method:'POST',headers:{'X-Tuner-Token':state.token},signal:AbortSignal.timeout(1500)});
+ if(!response.ok)throw Error(await response.text());
+ }catch(error){$('notice').textContent=error.message}finally{pending=false}
+}
+$('primary').onclick=()=>command(commandName);$('retry').onclick=()=>command('retry');$('abort').onclick=()=>command('abort');
+let singleMotor = false;
+function renderFlywheelSetup(s) {
+ const editable = s.state === 'IDLE' && !s.otherActive && !s.shotLabActive && !pending;
+ // Before the user picks: the robot's own setting (Flywheel.useMotor2).
+ if (s.state !== 'INIT' && (s.state !== 'IDLE' || !$('motorMode').dataset.edited)) {
+  singleMotor = s.driveMotor === 1 || s.driveMotor === 2;
+  if (singleMotor) $('driveMotor').value = String(s.driveMotor);
+ }
+ const encoder = $('encoderSource');
+ if (s.state !== 'IDLE' || !encoder.dataset.edited) encoder.value = String(s.encoderSource || 1);
+ const hasSecondMotor = s.hasSecondMotor !== false;
+ if (!hasSecondMotor) {
+  singleMotor = true;
+  $('driveMotor').value = '1';
+  encoder.value = '1';
+ }
+ encoder.disabled = !editable || !hasSecondMotor;
+ $('motorMode').disabled = !editable || !hasSecondMotor;
+ $('motorMode').textContent = singleMotor ? 'One motor' : 'Two motors';
+ $('motorMode').setAttribute('aria-pressed', String(singleMotor));
+ $('singleMotorSettings').hidden = !singleMotor;
+ $('driveMotor').disabled = !editable || !singleMotor || !hasSecondMotor;
+}
+$('motorMode').onclick = () => {
+ singleMotor = !singleMotor;
+ $('motorMode').dataset.edited = '1';
+ renderFlywheelSetup(state);
+};
+$('driveMotor').onchange = () => { $('motorMode').dataset.edited = '1'; };
+$('encoderSource').onchange = () => { $('encoderSource').dataset.edited = '1'; };
+$('feedScale').oninput=()=>{$('feedScale').dataset.edited='1'};
+$('applyFeedScale').onclick=()=>{if($('feedScale').reportValidity())command('setFeedScale')};
+$('resume').onclick=()=>command('resume');$('discardSaved').onclick=()=>{if(confirm('Delete the saved flywheel session from the Control Hub? Saved result files stay.'))command('discard')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(state.java);$('copy').textContent='Copied'}catch(e){const range=document.createRange();range.selectNodeContents($('java'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$('notice').textContent='Java settings selected. Copy them with Ctrl+C or your browser’s copy action.'}};
+function draw(){
+ if(panel.hidden)return;
+ const chartColor = chartColors();
+ const canvas=$('chart'),r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=r.width*dpr;canvas.height=r.height*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);const w=r.width,h=r.height,left=43,right=w-10,top=15,bottom=h-25;
+ const max=Math.max(2000,...history.map(p=>Math.max(p.v,p.w,p.target)))*1.1;
+ ctx.font='10px system-ui';ctx.lineWidth=1;ctx.fillStyle=chartColor('--axis');
+ for(let i=0;i<=4;i++){const y=bottom-(bottom-top)*i/4;ctx.strokeStyle=chartColor('--grid');ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText(Math.round(max*i/4),0,y+3)}
+ if(history.length<2){ctx.fillText('Waiting for encoder readings…',left+20,h/2);return}
+ const end=history[history.length-1].t,start=Math.max(history[0].t,end-30),span=Math.max(1,end-start);
+ for(const [key,color]of[['target',chartColor('--target')],['w',chartColor('--orange')],['v',chartColor('--green')]]){ctx.strokeStyle=color;ctx.lineWidth=key==='target'?1.5:2;ctx.setLineDash(key==='target'?[5,4]:[]);ctx.beginPath();history.forEach((p,i)=>{const x=left+(p.t-start)/span*(right-left),y=bottom-p[key]/max*(bottom-top);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()}
+ ctx.setLineDash([]);ctx.fillStyle=chartColor('--axis');ctx.fillText('-'+span.toFixed(0)+'s',left,h-6);ctx.fillText('now',right-23,h-6);
+}
+window.addEventListener('resize',draw);
+window.addEventListener('tuner-theme-change',draw);
+poll();
+
+})();
+</script>
+<script>
+// Match load (header, every tab): tune with a match-like loop period. Reads /api/state once a second.
+(() => {
+ const button = document.getElementById('matchLoad');
+ let on = false, token = '';
+ const show = () => { button.textContent = 'Match load: ' + (on ? 'ON' : 'OFF'); button.setAttribute('aria-pressed', String(on)); };
+ async function refresh() {
+  try {
+   const response = await fetch('/api/state', {cache: 'no-store', signal: AbortSignal.timeout(1500)});
+   if (response.ok) {
+    const s = JSON.parse((await response.text()).replace(/(?<![\w".])-?(?:NaN|Infinity)(?![\w"])/g, 'null'));
+    token = s.token || token;
+    button.hidden = !s.matchLoadSupported;
+    on = !!s.matchLoad;
+    show();
+   }
+  } catch (e) { /* robot not reachable: keep the last state */ }
+  finally { setTimeout(refresh, 1000); }
+ }
+ button.onclick = async () => {
+  if (!token) return;
+  button.disabled = true;
+  try {
+   const query = new URLSearchParams({name: on ? 'matchLoadOff' : 'matchLoadOn', revision: 0});
+   await fetch('/api/command?' + query, {method: 'POST', headers: {'X-Tuner-Token': token}, signal: AbortSignal.timeout(1500)});
+   on = !on; show();
+  } catch (e) { /* the next refresh shows the real state */ }
+  finally { button.disabled = false; }
+ };
+ refresh();
+})();
+</script>
+</body>
+</html>
+
